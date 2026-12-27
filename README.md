@@ -16,9 +16,8 @@ This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl1
 
 1. Install everything under "What you need" that is not optional.
 2. Download this repository and build the add-on, see [Build and tests](#build-and-tests). You get the file `AppRecipes.PedDensity.asi`.
-3. Open `AppRecipes.PedDensity.ini` and change `Applied = 1` to `Applied = 0`. Otherwise, at the first start we look for files that you do not have.
-4. Close the game. Copy `AppRecipes.PedDensity.asi` and `AppRecipes.PedDensity.ini` into the folder of the game, next to `gta_sa.exe`. Do not put them into `modloader`, because the add-on has to run before Mod Loader reads the other mods.
-5. Start the game and load a save. Then open `AppRecipes.PedDensity.log`, which is in the same folder. The line `1.2.0: the crowd of Proper Ped Density is removed in cutscenes and mission scenes.` means that the add-on works.
+3. Close the game. Copy `AppRecipes.PedDensity.asi` and `AppRecipes.PedDensity.ini` into the folder of the game, next to `gta_sa.exe`. Do not put them into `modloader`, because the add-on has to run before Mod Loader reads the other mods.
+4. Start the game and load a save. Then open `AppRecipes.PedDensity.log`, which is in the same folder. The line `1.2.0: the crowd of Proper Ped Density is removed in cutscenes and mission scenes.` means that the add-on works.
 
 To remove the add-on, delete the two files and the log.
 
