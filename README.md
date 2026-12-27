@@ -1,15 +1,15 @@
 # Ped Density
 
-Proper Ped Density follows cutscenes and missions, and people outside the cities are spread out.
+[Proper Ped Density](https://www.patreon.com/jessica_natalia/posts/proper-ped-179264324) follows cutscenes and missions, and people outside the cities are spread out.
 
 An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game. That repository lists all the parts.
 
 ## What you need
 
 - GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
-- [Mod Loader](https://github.com/thelink2012/modloader) and an ASI loader.
-- Proper Ped Density 0.2.
-- Urbanize 12-25 Final 1 by Junior_Djjr, for the switch between the two sets of settings.
+- [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
+- [Proper Ped Density](https://www.patreon.com/jessica_natalia/posts/proper-ped-179264324) 0.2.
+- [Urbanize](https://www.mixmods.com.br/2026/02/urbanize/) 12-25 Final 1 by Junior_Djjr, for the switch between the two sets of settings.
 
 ## Install
 
