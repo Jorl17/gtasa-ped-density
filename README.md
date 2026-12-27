@@ -16,7 +16,7 @@ This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl1
 
 1. Install everything under "What you need" that is not optional.
 2. Download this repository and build the add-on, see [Build and tests](#build-and-tests). You get the file `AppRecipes.PedDensity.asi`.
-3. Close the game. Copy `AppRecipes.PedDensity.asi` and `AppRecipes.PedDensity.ini` into the folder of the game, next to `gta_sa.exe`. Do not put them into `modloader`, because the add-on has to run before Mod Loader reads the other mods.
+3. Close the game. Copy `AppRecipes.PedDensity.asi` and `AppRecipes.PedDensity.ini` into the folder of the game, next to `gta_sa.exe`. Do not put them into `modloader`, because the add-on has to run before [Mod Loader](https://github.com/thelink2012/modloader) reads the other mods.
 4. Start the game and load a save. Then open `AppRecipes.PedDensity.log`, which is in the same folder. The line `1.2.0: the crowd of Proper Ped Density is removed in cutscenes and mission scenes.` means that the add-on works.
 
 To remove the add-on, delete the two files and the log.
@@ -41,11 +41,11 @@ For the whole map, under `[PedDensity]`:
 
 ## How it works
 
-**Cutscenes and missions.** The game sets the number `CPopulation::PedDensityMultiplier` to 0 in a cutscene, and mission scripts do the same for their scenes. Proper Ped Density creates its crowd whatever this number is, and also writes 0 there itself in places where only its own crowd should walk. So the wish of the game is lost. We let the six instructions of the game that write or save the number use a variable of ours, and copy a changed value to the original place once per frame. While the game asks for 0 or a cutscene runs, we turn off the `Enabled` setting of Proper Ped Density in memory, and its crowd disappears. Afterwards we turn it on again.
+**Cutscenes and missions.** The game sets the number `CPopulation::PedDensityMultiplier` to 0 in a cutscene, and mission scripts do the same for their scenes. [Proper Ped Density](https://www.patreon.com/jessica_natalia/posts/proper-ped-179264324) creates its crowd whatever this number is, and also writes 0 there itself in places where only its own crowd should walk. So the wish of the game is lost. We let the six instructions of the game that write or save the number use a variable of ours, and copy a changed value to the original place once per frame. While the game asks for 0 or a cutscene runs, we turn off the `Enabled` setting of [Proper Ped Density](https://www.patreon.com/jessica_natalia/posts/proper-ped-179264324) in memory, and its crowd disappears. Afterwards we turn it on again.
 
-**In front of the camera.** Proper Ped Density creates people in view from the distance `MinSpawnRadius` on. We add a check: a place in view must be at least `ProxyMinRadius` away, where the distant crowd starts that is only drawn. Places out of view stay as they are, and so do the first moments after a loading screen, when the streets are filled all at once.
+**In front of the camera.** [Proper Ped Density](https://www.patreon.com/jessica_natalia/posts/proper-ped-179264324) creates people in view from the distance `MinSpawnRadius` on. We add a check: a place in view must be at least `ProxyMinRadius` away, where the distant crowd starts that is only drawn. Places out of view stay as they are, and so do the first moments after a loading screen, when the streets are filled all at once.
 
-**Villages and the countryside.** Outside the three cities, only the people of the game itself walk around. The game creates people in every frame until a limit is reached. When you drive towards a village, all paths in reach are on the first street, so the whole limit appears there within a second. Before the game chooses a person, we therefore check how long ago the last one came and how many there are for this hour. The hours are from the `RESIDENTIAL` tables of Proper Ped Density. We also refuse a place that is close to somebody on foot.
+**Villages and the countryside.** Outside the three cities, only the people of the game itself walk around. The game creates people in every frame until a limit is reached. When you drive towards a village, all paths in reach are on the first street, so the whole limit appears there within a second. Before the game chooses a person, we therefore check how long ago the last one came and how many there are for this hour. The hours are from the `RESIDENTIAL` tables of [Proper Ped Density](https://www.patreon.com/jessica_natalia/posts/proper-ped-179264324). We also refuse a place that is close to somebody on foot.
 
 Out of view, the game creates people only 15 to 25 m away and removes them beyond 25 m, so they collect around a player who stands still. We use larger distances there. For people at seats and counters we check only the time between two people, because rooms of other mods get their guests in this way.
 
@@ -95,7 +95,7 @@ The offsets count from the start of the loaded file:
 
 ## Build and tests
 
-Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+Put the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) in `PATH` and run this in a shell such as [Git Bash](https://git-scm.com/downloads):
 
     sh build.sh
 
