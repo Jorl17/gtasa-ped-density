@@ -1,0 +1,8 @@
+*.asi
+*.exe
+*.log
+*.dll
+*.o
+*.prev.log
+out/
+__pycache__/
