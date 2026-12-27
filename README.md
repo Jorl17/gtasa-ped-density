@@ -1,97 +1,111 @@
 # Ped Density
 
-[Proper Ped Density](https://www.patreon.com/jessica_natalia/posts/proper-ped-179264324) follows cutscenes and missions, and people outside the cities are spread out.
+Improves how people appear on the streets when you use [Proper Ped Density](https://www.patreon.com/jessica_natalia/posts/proper-ped-179264324). The crowd of that mod stays out of cutscenes and mission scenes, people no longer appear right in front of you, and in villages and in the countryside they come one by one instead of all at once.
 
-An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game. That repository lists all the parts.
+This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
 ## What you need
 
-- GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
+- GTA San Andreas **1.0 US** (`gta_sa.exe`). If you have the Steam or the Rockstar version, downgrade it to 1.0 US first.
 - [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
 - [Proper Ped Density](https://www.patreon.com/jessica_natalia/posts/proper-ped-179264324) 0.2.
-- [Urbanize](https://www.mixmods.com.br/2026/02/urbanize/) 12-25 Final 1 by Junior_Djjr, for the switch between the two sets of settings.
+- Optional: [Urbanize](https://www.mixmods.com.br/2026/02/urbanize/) 12-25 Final 1 by Junior_Djjr. It is only needed for the setting `OurSettings`, see [Settings](#settings).
+- [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), to build the add-on. There is no finished file to download yet.
 
 ## Install
 
-1. Install everything under "What you need".
-2. Build the add-on, see "Build". There are no ready builds here yet.
-3. Close the game and put the `.asi` file and the `.ini` file into the folder of the game, next to `gta_sa.exe`, and not into `modloader`: it must run before Mod Loader reads the other mods.
-4. Start the game. The `.log` file next to the add-on says whether it works. To remove the add-on, delete the files again.
+1. Install everything under "What you need" that is not optional.
+2. Download this repository and build the add-on, see [Build and tests](#build-and-tests). You get the file `AppRecipes.PedDensity.asi`.
+3. Open `AppRecipes.PedDensity.ini` and change `Applied = 1` to `Applied = 0`. Otherwise, at the first start we look for files that you do not have.
+4. Close the game. Copy `AppRecipes.PedDensity.asi` and `AppRecipes.PedDensity.ini` into the folder of the game, next to `gta_sa.exe`. Do not put them into `modloader`, because the add-on has to run before Mod Loader reads the other mods.
+5. Start the game and load a save. Then open `AppRecipes.PedDensity.log`, which is in the same folder. The line `1.2.0: the crowd of Proper Ped Density is removed in cutscenes and mission scenes.` means that the add-on works.
 
-I install my own setup with [App Recipes](https://github.com/Jorl17/app-recipes), my personal tool that puts a whole modded game together from a recipe. You do not need it for this add-on.
+To remove the add-on, delete the two files and the log.
+
+I normally install my whole game with [App Recipes](https://github.com/Jorl17/app-recipes), my personal installer. You do not need it here.
+
+## Settings
+
+The settings are in `AppRecipes.PedDensity.ini`. A change applies the next time you start the game.
+
+For villages and the countryside, under `[OutsideCities]`:
+
+- `Enabled`: 0 leaves the people there as the game creates them.
+- `PeopleShare`: how many people there are, compared with the game, from 0 to 1. The hour of the day lowers the number further.
+- `MillisecondsBetween`: the shortest time between two new people.
+- `MetresBetween`: nobody appears closer than this to somebody on foot.
+
+For the whole map, under `[PedDensity]`:
+
+- `OurSettings`: 0 uses the numbers of the game and of the mod authors. 1 uses my own numbers, with more people by day and fewer at night. **For 1 you need files that are not in this repository:** `data\popcycle.ours.dat` with your own table of people, and `data\popcycle.original.dat`, a copy of the table that you have now. We copy one of them to `data\popcycle.dat`, and also change `PedPopulationMult` in `CLEO\Urbanize\Urbanize.ini`.
+- `Applied`: which of the two is in use at the moment. The add-on writes this value.
 
 ## How it works
 
-AppRecipes.PedDensity.asi 1.2.0: lets Proper Ped Density 0.2 decide how many pedestrians there are in GTA San Andreas
-1.0 US, keeps its crowd out of cutscenes, keeps it from creating people close by in front of the camera, and spreads the people
-that the game itself creates outside the cities.
+**Cutscenes and missions.** The game sets the number `CPopulation::PedDensityMultiplier` to 0 in a cutscene, and mission scripts do the same for their scenes. Proper Ped Density creates its crowd whatever this number is, and also writes 0 there itself in places where only its own crowd should walk. So the wish of the game is lost. We let the six instructions of the game that write or save the number use a variable of ours, and copy a changed value to the original place once per frame. While the game asks for 0 or a cutscene runs, we turn off the `Enabled` setting of Proper Ped Density in memory, and its crowd disappears. Afterwards we turn it on again.
 
-The switch. OurSettings in AppRecipes.PedDensity.ini chooses between our own pedestrian settings and the ones of the
-game and of the mod authors. They are in Urbanize.ini and data\popcycle.dat. When the switch differs from
-the settings in use (Applied in the same file), we change those files before Mod Loader loads the mods that read
-them. For this reason the .asi is in the game folder and not in modloader.
+**In front of the camera.** Proper Ped Density creates people in view from the distance `MinSpawnRadius` on. We add a check: a place in view must be at least `ProxyMinRadius` away, where the distant crowd starts that is only drawn. Places out of view stay as they are, and so do the first moments after a loading screen, when the streets are filled all at once.
 
-The scenes. The game sets CPopulation::PedDensityMultiplier to 0 in a cutscene, and mission scripts do the same with
-SET_PED_DENSITY_MULTIPLIER in scenes of their own. Proper Ped Density creates its crowd whatever that value is, and
-writes 0 there itself in places where only its own crowd should walk, so the request of the game is lost. Every
-instruction in the game that writes the value, and the one that saves it before a cutscene, uses our variable
-g_asked instead. Once per frame, before the game updates its pedestrians, we copy a changed value to the variable of
-the game. While the game asks for 0 or a cutscene runs, we set the Enabled setting of Proper Ped Density in memory to
-0, and it removes its crowd. Afterwards we put the setting back.
+**Villages and the countryside.** Outside the three cities, only the people of the game itself walk around. The game creates people in every frame until a limit is reached. When you drive towards a village, all paths in reach are on the first street, so the whole limit appears there within a second. Before the game chooses a person, we therefore check how long ago the last one came and how many there are for this hour. The hours are from the `RESIDENTIAL` tables of Proper Ped Density. We also refuse a place that is close to somebody on foot.
 
-The view. Proper Ped Density creates real pedestrians in view of the camera from MinSpawnRadius on. We add a check to
-the place where it accepts a position in view: the position must be at least ProxyMinRadius away, where the crowd
-drawn by the graphics card starts. Positions out of view keep MinSpawnRadius. In the first moments after a loading
-screen, Proper Ped Density fills the streets without looking at the camera, and that stays as it is.
+Out of view, the game creates people only 15 to 25 m away and removes them beyond 25 m, so they collect around a player who stands still. We use larger distances there. For people at seats and counters we check only the time between two people, because rooms of other mods get their guests in this way.
 
-Outside the cities. Only the people of the game itself walk there. CPopulation::AddToPopulation runs in every frame and
-creates people until the limit from popcycle.dat is reached. The path points in reach of a player who drives towards a
-village are all on the first street, so without a check the whole limit appears there within a second. In the part of
-the map that belongs to none of the three cities, we therefore check before the game chooses a person: the time since
-the last one must be long enough, and there must be fewer people than PeopleShare and the hour allow. The hours are the
-RESIDENTIAL tables of Proper Ped Density. We also refuse a position that is close to somebody on foot. Out of view, the
-game creates people only 15 to 25 m away and removes them beyond 25 m, which collects them around a player who stands
-still, so we use larger distances there. People at seats and counters (ped attractors) only have to keep the time
-between two people, because the rooms of other mods get their guests that way. We do not change people created by
-scripts, police that comes for a wanted player, interiors, or the cities.
+We do not change people from scripts, police that looks for you, interiors or the cities.
 
-AppRecipes.PedDensity.log, next to the .asi, says what was done.
+### Addresses in gta_sa.exe 1.0 US
 
-## Addresses
+We read, call or change these addresses:
 
-What we read, call or change in `gta_sa.exe` 1.0 US, with the names from the source:
-
-| Address | Name | |
+| Address | Name in the source | What it is |
 |---|---|---|
 | `0x44E790` | `PLACE_ON_PATHS` | CPathFind::GeneratePedCreationCoors, thiscall |
+| `0x4685C5` | `kOperands` | the scripts are reset: writes 1.0 to PED_DENSITY |
+| `0x485527` | `kOperands` | SET_PED_DENSITY_MULTIPLIER |
+| `0x5AFBD6` | `kOperands` | a cutscene starts: writes 0 |
+| `0x5AFD84` | `kOperands` | a cutscene ends: writes the saved value |
+| `0x5B0655` | `kOperands` | the value is saved before a cutscene |
 | `0x60FBD0` | `CHOOSE_PERSON` | CPopCycle::FindNewPedType, cdecl |
+| `0x610E66` | `kOperands` | CPopulation::Initialise: writes 1.0 |
 | `0x612142` | `UNSEEN_OPERAND` | CPopulation::ManagePed: fmul dword ptr [25.0] |
 | `0x615970` | `FILL_SEATS` | CPopulation::GeneratePedsAtAttractors, cdecl |
 | `0x616650` | `UPDATE_PEDS` | CPopulation::Update(bool), cdecl |
 | `0x72DD90` | `FEWER_PEOPLE` | returns whether the game reduces the limit to FEWER_SHARE |
-| `0x858FE8` | `UNSEEN_CONSTANT` |  |
+| `0x858FE8` | `UNSEEN_CONSTANT` | the constant 25.0 that UNSEEN_OPERAND uses |
 | `0x8D2530` | `PED_DENSITY` | CPopulation::PedDensityMultiplier (float) |
 | `0x8D2538` | `MOST_PEOPLE` | CPopulation::MaxNumberOfPedsInUse (int) |
 | `0xB5F851` | `CUTSCENE_RUNNING` | CCutsceneMgr::ms_running (bool) |
 | `0xB7014E` | `GAME_DAY` | 1 = Sunday |
-| `0xB70152` | `GAME_MINUTE` |  |
-| `0xB70153` | `GAME_HOUR` |  |
+| `0xB70152` | `GAME_MINUTE` | the minute of the clock in the game |
+| `0xB70153` | `GAME_HOUR` | the hour of the clock in the game |
 | `0xB72914` | `CURRENT_AREA` | 0 = outside, else the number of the interior |
 | `0xB74490` | `PED_POOL` | pointer to the pool: people, one flag byte for each (0x80 = free), count |
 | `0xB7CB84` | `GAME_TIME_MS` | CTimer::m_snTimeInMilliseconds |
 | `0xBA6718` | `CURRENT_CITY` | CTheZones::m_CurrLevel: 0 = none, 1 to 3 = Los Santos, San Fierro, Las Venturas |
 | `0xC0EC23` | `FRAMES_TO_FILL` | at 1, the next update fills the streets at once, behind a loading screen |
 
-## Settings
+### Offsets in proper_ped_density.asi 0.2
 
-`AppRecipes.PedDensity.ini` has the settings, each with an explanation.
+The offsets count from the start of the loaded file:
 
-## Build
+| Address | Name in the source | What it is |
+|---|---|---|
+| `0x466DC` | `PPD_IN_VIEW` | where a position in view is accepted |
+| `0xFF000` | `PPD_ENABLED` | the Enabled setting |
+| `0xFF4E0` | `PPD_PROXY_MIN_RADIUS` | the ProxyMinRadius setting |
 
-`sh build.sh`, with the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (i686) in `PATH`.
 
-Tests: `test_ped_density.c`. The comment at the top of each one says how to run it.
+## Build and tests
+
+Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+
+    sh build.sh
+
+The test runs our changes with the code of your own `gta_sa.exe` and `proper_ped_density.asi`. It does not start the game:
+
+    test_ped_density.exe <folder\> <gta_sa.exe> <proper_ped_density.asi> <proper_ped_density.ini>
+
+The first argument is a folder that looks like the folder of the game, with a backslash at the end. **We change files in it, so do not use your own game.** It needs copies of `AppRecipes.PedDensity.ini` and `CLEO\Urbanize\Urbanize.ini`, and the files `data\popcycle.dat`, `data\popcycle.ours.dat` and `data\popcycle.original.dat`, which are not in this repository.
 
 ## Licence
 
-GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods to their authors. This project has no connection to them.
+GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods belong to their authors. This project has no connection to them.
